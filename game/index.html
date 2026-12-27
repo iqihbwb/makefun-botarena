@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BotArena — Replayable Sealed-Bid Duel Arena</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>BotArena</h1>
+      <div class="meta">Deterministic sealed-bid delivery duels · 30 orders · 24 capacity · cost 3/unit · seat-swapped</div>
+    </div>
+    <div class="meta mono" id="header-hash">seed: 42 · hash: —</div>
+  </header>
+
+  <nav>
+    <button data-tab="arena" class="active">Arena / Live Duel</button>
+    <button data-tab="replay">Replay</button>
+    <button data-tab="leaderboard">Leaderboard</button>
+    <button data-tab="compare">Version Compare</button>
+    <button data-tab="dev">Developer</button>
+  </nav>
+
+  <main>
+    <section id="tab-arena">
+      <div class="panel controls">
+        <label>Bot A <select id="arena-bot-a"></select></label>
+        <label>Bot B <select id="arena-bot-b"></select></label>
+        <label>Seed <input id="arena-seed" type="number" value="42" /></label>
+        <button class="btn primary" id="btn-run-duel">Run Duel</button>
+        <button class="btn" id="btn-play">Play / Pause</button>
+        <button class="btn" id="btn-prev">Step Back</button>
+        <button class="btn" id="btn-next">Step Forward</button>
+      </div>
+      <div class="kpi-row" id="arena-kpis"></div>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr>
+              <th>Leg</th><th>#</th><th>Size</th><th>Cap/Max</th><th>Cost</th>
+              <th>Seat 0 Bid</th><th>Seat 1 Bid</th><th>Winner</th><th>Profit</th><th>Reason</th>
+            </tr>
+          </thead>
+          <tbody id="arena-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-replay" class="hidden">
+      <div class="panel controls">
+        <label>Seed <input id="replay-seed" type="number" value="42" /></label>
+        <label>Step (1–60) <input id="replay-step" type="number" min="1" max="60" value="1" /></label>
+        <button class="btn primary" id="btn-load-replay">Load Replay</button>
+      </div>
+      <div class="kpi-row" id="replay-kpis"></div>
+      <div class="panel" id="replay-detail"></div>
+    </section>
+
+    <section id="tab-leaderboard" class="hidden">
+      <div class="panel controls">
+        <label>Round-Robin Seed <input id="lb-seed" type="number" value="42" /></label>
+        <button class="btn primary" id="btn-run-lb">Refresh Leaderboard</button>
+      </div>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr><th>Rank</th><th>Bot</th><th>W</th><th>D</th><th>L</th><th>Points</th><th>Avg Score</th></tr>
+          </thead>
+          <tbody id="lb-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-compare" class="hidden">
+      <div class="panel controls">
+        <label>Version X <select id="cmp-bot-x"></select></label>
+        <label>Version Y <select id="cmp-bot-y"></select></label>
+        <label>Seeds (comma) <input id="cmp-seeds" value="42,101,2026" /></label>
+        <button class="btn primary" id="btn-run-cmp">Compare</button>
+      </div>
+      <div class="kpi-row" id="cmp-kpis"></div>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr><th>Seed</th><th>Opponent</th><th>Leg</th><th>Order</th><th>X Outcome</th><th>Y Outcome</th></tr>
+          </thead>
+          <tbody id="cmp-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-dev" class="hidden">
+      <div class="panel">
+        <h3>Bot Interface</h3>
+        <pre>function myBot(state) {
+  // state: { orderIndex, totalOrders, size, ceiling, cost, myCapacity, myScore, leg, seed }
+  const minBid = state.cost + 1;
+  if (state.size > state.myCapacity || minBid > state.ceiling) return null;
+  return Math.min(state.ceiling, minBid + 2);
+}</pre>
+      </div>
+      <div class="panel">
+        <h3>Duel Log JSON Export / Import</h3>
+        <div class="controls" style="margin-bottom:8px;">
+          <button class="btn primary" id="btn-export-json">Export Current Duel</button>
+          <button class="btn" id="btn-import-json">Import JSON</button>
+        </div>
+        <textarea id="dev-json" rows="10" placeholder="Click Export Current Duel or paste a duel log JSON here..."></textarea>
+      </div>
+    </section>
+  </main>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
